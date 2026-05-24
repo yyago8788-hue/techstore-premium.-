@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechStore Premium - Catálogo & Admin Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --primary-dark: #084298;
+      --success: #198754;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #dc3545;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --radius: 18px;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    
+    header { position: sticky; top: 0; z-index: 1000; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); box-shadow: 0 2px 20px rgba(0,0,0,0.06); }
+    .header-container { max-width: 1200px; margin: 0 auto; padding: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .logo-area { display: flex; align-items: center; gap: 1rem; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+    
+    .btn-admin-trigger { background: #f3f4f6; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--muted); transition: 0.2s; }
+    .btn-admin-trigger:hover { background: var(--text); color: white; }
+    
+    nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
+    nav button { border: 1px solid var(--border); background: white; color: var(--text); padding: .65rem 1rem; border-radius: 999px; cursor: pointer; font-weight: 600; transition: .25s; font-family: inherit; }
+    nav button:hover, nav button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    
+    .search-bar { display: flex; align-items: center; gap: .5rem; width: min(100%, 300px); padding: .65rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: white; }
+    .search-bar input { border: none; outline: none; width: 100%; font-family: inherit; background: transparent; color: var(--text); }
+    
+    .hero { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 3.5rem 1rem; }
+    .hero-inner { max-width: 1200px; margin: 0 auto; }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; margin-bottom: 1rem; }
+    
+    /* PAINEL ADMINISTRATIVO EXPANDIDO */
+    .admin-panel { background: #1e293b; color: white; padding: 2rem 1rem; display: none; border-bottom: 4px solid var(--primary); }
+    .admin-container { max-width: 1200px; margin: 0 auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 1rem; }
+    
+    .admin-sections-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; margin-bottom: 2rem; }
+    .admin-full-row { grid-column: 1 / -1; }
+    @media (max-width: 900px) { .admin-sections-grid { grid-template-columns: 1fr; } }
+    
+    .admin-box { background: #0f172a; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; height: 100%; }
+    .admin-box h4 { margin-bottom: 1rem; color: #38bdf8; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; }
+    .admin-form-group { margin-bottom: 1rem; }
+    .admin-form-group label { display: block; font-size: 0.85rem; margin-bottom: 0.4rem; color: #94a3b8; }
+    .admin-form-group input, .admin-form-group select { width: 100%; background: #1e293b; border: 1px solid #334155; padding: 0.65rem; border-radius: 6px; color: white; font-family: inherit; outline: none; }
+    
+    .btn-admin-action { width: 100%; background: var(--success); color: white; border: none; padding: 0.75rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-admin-action:hover { opacity: 0.9; }
+    .btn-logout { background: var(--danger); padding: 0.5rem 1rem; border: none; color: white; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    
+    .admin-table-wrap { overflow-x: auto; max-height: 320px; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    .admin-table th { background: #334155; padding: 0.75rem; color: #94a3b8; position: sticky; top: 0; }
+    .admin-table td { padding: 0.75rem; border-bottom: 1px solid #334155; vertical-align: middle; }
+    .btn-del-prod, .btn-del-review { background: var(--danger); border: none; color: white; padding: 0.35rem 0.7rem; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: 0.2s; }
+    .btn-del-prod:hover, .btn-del-review:hover { background: #b22222; }
+    
+    /* GRID DE PRODUTOS E SITE */
+    .main-content { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+    .section-title { font-size: 1.75rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+    .no-results { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--muted); display: none; }
+    
+    .product-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .25s, box-shadow .25s; display: flex; flex-direction: column; position: relative; }
+    .product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+    .product-image-wrap { background: #fff; padding: 15px; text-align: center; height: 220px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .product-image { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .img-obs { position: absolute; bottom: 5px; right: 10px; font-size: 0.7rem; color: var(--muted); background: rgba(255,255,255,0.8); padding: 2px 6px; border-radius: 4px; }
+    
+    .product-info { padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; }
+    .product-category { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--primary); background: rgba(13, 110, 253, 0.08); padding: .25rem .6rem; border-radius: 999px; margin-bottom: .6rem; align-self: flex-start; text-transform: uppercase; }
+    .product-name { font-size: 1rem; font-weight: 700; margin-bottom: .5rem; min-height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .price-box { margin-top: auto; margin-bottom: 1rem; }
+    .product-oldprice { color: var(--muted); text-decoration: line-through; font-size: .85rem; }
+    .product-price { font-size: 1.3rem; font-weight: 700; }
+    
+    .buy-button, .submit-button { width: 100%; border: none; background: var(--primary); color: white; padding: .85rem 1rem; border-radius: 12px; font-family: inherit; font-weight: 700; cursor: pointer; transition: .2s; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .buy-button:hover { background: var(--primary-dark); }
+    
+    .whatsapp-chat { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; border-radius: 50%; background: #25d366; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; border: none; cursor: pointer; box-shadow: 0 10px 25px rgba(37, 211, 102, 0.3); z-index: 1500; transition: transform 0.2s; }
+    
+    .feedback-section { background: #fff; border-top: 1px solid var(--border); padding: 3rem 0; }
+    .feedback-container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2.5rem; }
+    .feedback-form { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; align-self: flex-start; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: .5rem; font-size: 0.9rem; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: .8rem 1rem; font-family: inherit; background: white; outline: none; }
+    
+    .feedback-list { display: flex; flex-direction: column; gap: 1.25rem; max-height: 550px; overflow-y: auto; }
+    .feedback-item { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; position: relative; }
+    .feedback-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .stars { color: #f59e0b; }
+    
+    .skeleton { animation: skeleton-glow 1.2s linear infinite alternate; background-color: #e5e7eb; }
+    @keyframes skeleton-glow { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+    
+    footer { background: #111827; color: white; padding: 3rem 1rem 2rem; text-align: center; font-size: .88rem; }
+    
+    @media (max-width: 900px) { .feedback-container { grid-template-columns: 1fr; gap: 2rem; } }
+    @media (max-width: 768px) {
+      .header-container { flex-direction: column; align-items: stretch; }
+      .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+      .product-image-wrap { height: 160px; }
+    }
+    @media (max-width: 480px) {
+      nav ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; width: 100%; }
+      nav button { padding: 0.5rem 0.25rem; font-size: 0.75rem; text-align: center; border-radius: 8px; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="logo-area">
+        <a href="#" class="logo">TechStore</a>
+        <button class="btn-admin-trigger" onclick="tryLoginAdmin()">Painel Admin</button>
+      </div>
+      <nav>
+        <ul id="categoryMenu">
+          <li><button class="active" type="button" onclick="setCategory('todos', this)">Todos</button></li>
+          <li><button type="button" onclick="setCategory('celulares', this)">Celulares</button></li>
+          <li><button type="button" onclick="setCategory('computadores', this)">Computadores</button></li>
+          <li><button type="button" onclick="setCategory('fones', this)">Fones</button></li>
+          <li><button type="button" onclick="setCategory('capinhas', this)">Capinhas</button></li>
+          <li><button type="button" onclick="setCategory('carregadores', this)">Carregadores</button></li>
+        </ul>
+      </nav>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Buscar produto..." oninput="handleSearch()">
+        <button type="button" style="border:none; background:none;">🔍</button>
+      </div>
+    </div>
+  </header>
+  <section class="admin-panel" id="adminPanel">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h2>Painel de Controle Avançado</h2>
+        <button class="btn-logout" onclick="logoutAdmin()">Sair do Painel ×</button>
+      </div>
+      
+      <div class="admin-sections-grid">
+        <div class="admin-box">
+          <h4>Gerenciar Produto</h4>
+          <form id="adminProductForm" onsubmit="return false;">
+            <div class="admin-form-group">
+              <label>Nome do Produto</label>
+              <input type="text" id="adminProdName" required placeholder="Ex: iPhone 15 Pro Max 256GB">
+            </div>
+            <div class="admin-form-group">
+              <label>Categoria</label>
+              <select id="adminProdCat" required>
+                <option value="celulares">Celulares</option>
+                <option value="computadores">Computadores</option>
+                <option value="fones">Fones</option>
+                <option value="capinhas">Capinhas</option>
+                <option value="carregadores">Carregadores</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label>Preço Antigo (Sem "R$")</label>
+              <input type="text" id="adminProdOldPrice" required placeholder="Ex: 9.999">
+            </div>
+            <div class="admin-form-group">
+              <label>Preço Atual Promocional (Sem "R$")</label>
+              <input type="text" id="adminProdPrice" required placeholder="Ex: 7.899">
+            </div>
+            <div class="admin-form-group">
+              <label>Link da Imagem</label>
+              <input type="url" id="adminProdImg" required placeholder="Link da imagem (URL)">
+            </div>
+            <div class="admin-form-group">
+              <label>Observação Rápida</label>
+              <input type="text" id="adminProdObs" required placeholder="Ex: Pronta entrega">
+            </div>
+            <button type="button" class="btn-admin-action" onclick="saveProductFromAdmin()">Salvar no Catálogo</button>
+          </form>
+        </div>
+
+        <div class="admin-box">
+          <h4>Produtos Ativos (<span id="adminTotalCount">0</span>)</h4>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Preço</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-box admin-full-row">
+          <h4>Gerenciamento e Moderação de Feedbacks</h4>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Estrelas</th>
+                  <th>Comentário</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="adminReviewsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>Catálogo de Equipamentos</h1>
+        <p>Garantia de procedência, atendimento humanizado e validação direta de pedidos via WhatsApp.</p>
+      </div>
+    </section>
+
+    <section class="main-content">
+      <h2 class="section-title" id="catalogTitle">Todos os Equipamentos</h2>
+      <div class="products-grid" id="productsGrid">
+        <div class="no-results" id="noResultsMessage">Nenhum produto corresponde aos filtros aplicados.</div>
+      </div>
+    </section>
+  </main>
+
+  <section class="feedback-section">
+    <div class="feedback-container">
+      <div class="feedback-form">
+        <h3>Deixe seu Depoimento</h3>
+        <form id="reviewForm" onsubmit="return false;">
+          <div class="form-group">
+            <label>Seu Nome</label>
+            <input type="text" id="reviewerName" required maxlength="40" placeholder="Ex: Lucas Silva">
+          </div>
+          <div class="form-group">
+            <label>Sua Avaliação</label>
+            <select id="reviewerRating" required>
+              <option value="5">★★★★★ - Excelente</option>
+              <option value="4">★★★★☆ - Muito Bom</option>
+              <option value="3">★★★☆☆ - Regular</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Comentário</label>
+            <textarea id="reviewerComment" required maxlength="250" rows="3" placeholder="Conte como foi sua experiência..."></textarea>
+          </div>
+          <button type="button" class="submit-button" onclick="submitFeedback()">Publicar Depoimento</button>
+        </form>
+      </div>
+      <div class="feedback-list" id="feedbackList"></div>
+    </div>
+  </section>
+
+  <button class="whatsapp-chat" onclick="redirectWhatsApp('geral')">💬</button>
+
+  <footer>
+    <p>&copy; 2026 TechStore Premium. Operações comerciais via API WhatsApp.</p>
+  </footer>
+
+  <script>
+    const STORE_CONFIG = { phone: '5573988109548', whatsappBase: 'https://wa.me/' };
+    let currentCategoryFilter = 'todos';
+    let currentSearchQuery = '';
+    let isAdminLoggedIn = false;
+
+    // BASE DE DADOS INICIAL DE PRODUTOS
+    const INITIAL_PRODUCTS = [
+      { id: 1, cat: 'celulares', name: 'iPhone 15 Pro Max Titanium 256GB', oldP: '11.999', price: '9.499', img: 'https://images.pexels.com/photos/788946/pexels-photo-788946.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'iPhone 15 Pro Max', obs: 'Pronta entrega' },
+      { id: 2, cat: 'celulares', name: 'Samsung Galaxy S24 Ultra 512GB', oldP: '9.999', price: '7.899', img: 'https://images.pexels.com/photos/4042800/pexels-photo-4042800.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'S24 Ultra', obs: 'Caneta inclusa' },
+      { id: 3, cat: 'celulares', name: 'iPhone 15 Pro 128GB Black Titanium', oldP: '9.299', price: '7.499', img: 'https://images.pexels.com/photos/16479761/pexels-photo-16479761.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'iPhone 15 Pro', obs: 'Garantia de loja' },
+      { id: 4, cat: 'celulares', name: 'Samsung Galaxy S24 Plus 256GB', oldP: '6.999', price: '5.299', img: 'https://images.pexels.com/photos/4042800/pexels-photo-4042800.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'S24 Plus', obs: 'Processador de ponta' },
+      { id: 17, cat: 'computadores', name: 'MacBook Air M2 Retina 13" 256GB', oldP: '10.999', price: '8.199', img: 'https://images.pexels.com/photos/18105/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=400', alt: 'MacBook Air', obs: 'Ultra fino' },
+      { id: 18, cat: 'computadores', name: 'ASUS Vivobook Pro 15 RTX 3050', oldP: '6.999', price: '5.499', img: 'https://images.pexels.com/photos/812264/pexels-photo-812264.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'Asus Vivobook', obs: 'Placa dedicada' },
+      { id: 33, cat: 'fones', name: 'Apple AirPods Pro 2 Wireless Magsafe', oldP: '2.599', price: '1.849', img: 'https://images.pexels.com/photos/3780681/pexels-photo-3780681.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'AirPods Pro 2', obs: 'Cancelamento Ativo' },
+      { id: 35, cat: 'fones', name: 'JBL Tune 520BT Bluetooth Wireless', oldP: '399', price: '289', img: 'https://images.pexels.com/photos/5927514/pexels-photo-5927514.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'JBL Tune', obs: 'Bateria longa' },
+      { id: 49, cat: 'capinhas', name: 'Capinha Silicone Violeta Magsafe', oldP: '199', price: '119', img: 'https://images.pexels.com/photos/341523/pexels-photo-341523.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'Capinha Violeta', obs: 'Veludo interno' },
+      { id: 65, cat: 'carregadores', name: 'Carregador Turbo USB-C Fast 20W', oldP: '199', price: '129', img: 'https://images.pexels.com/photos/4219867/pexels-photo-4219867.jpeg?auto=compress&cs=tinysrgb&w=400', alt: 'Carregador 20W', obs: 'Selo Anatel' }
+    ];
+
+    // INICIALIZAÇÃO E PERSISTÊNCIA VIA LOCALSTORAGE
+    let PRODUCTS_DATA = JSON.parse(localStorage.getItem('store_products_db'));
+    if (!PRODUCTS_DATA) {
+      PRODUCTS_DATA = [...INITIAL_PRODUCTS];
+      localStorage.setItem('store_products_db', JSON.stringify(PRODUCTS_DATA));
+    }
+
+    let REVIEWS_DATA = JSON.parse(localStorage.getItem('store_reviews_v4')) || [
+      { id: 1, name: "João Pedro", rating: 5, comment: "Comprei o Galaxy S24 Ultra direto na loja física. Atendimento excelente pelo WhatsApp antes de retirar!" },
+      { id: 2, name: "Thiago Souza", rating: 5, comment: "Notebook chegou impecável na caixa original. Atendimento pós-venda muito atencioso." },
+      { id: 3, name: "Lucas Andrade", rating: 4, comment: "Segurança total comprando com garantia de loja física. Equipamento rodando perfeito." }
+    ];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderProducts();
+      renderReviews();
+      checkAdminSession();
+    });
+
+    // RENDERS CLIENTE
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const noResults = document.getElementById("noResultsMessage");
+      grid.querySelectorAll(".product-card").forEach(card => card.remove());
+
+      const filtered = PRODUCTS_DATA.filter(p => {
+        const matchesCategory = (currentCategoryFilter === 'todos' || p.cat === currentCategoryFilter);
+        const matchesSearch = p.name.toLowerCase().includes(currentSearchQuery) || 
+                              p.cat.toLowerCase().includes(currentSearchQuery);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        noResults.style.display = "block";
+        return;
+      }
+      noResults.style.display = "none";
+
+      filtered.forEach(p => {
+        const article = document.createElement("article");
+        article.className = "product-card";
+        article.innerHTML = `
+          <div class="product-image-wrap skeleton">
+            <img src="${p.img}" alt="${p.name}" class="product-image" loading="lazy" style="opacity:0; transition: opacity 0.3s;" onload="this.style.opacity=1; this.parentElement.classList.remove('skeleton')" onerror="handleImgError(this)">
+            <span class="img-obs">${p.obs || 'Disponível'}</span>
+          </div>
+          <div class="product-info">
+            <span class="product-category">${p.cat}</span>
+            <h3 class="product-name"></h3>
+            <div class="price-box">
+              <div class="product-oldprice">R$ ${p.oldP}</div>
+              <div class="product-price">R$ ${p.price}</div>
+            </div>
+            <button class="buy-button" type="button">🛒 Comprar via WhatsApp</button>
+          </div>
+        `;
+        article.querySelector('.product-name').textContent = p.name;
+        article.querySelector('.buy-button').onclick = () => redirectWhatsApp('product', p.name, p.price);
+        grid.appendChild(article);
+      });
+
+      if (isAdminLoggedIn) syncAdminTables();
+    }
+
+    function handleImgError(imgEl) {
+      const container = imgEl.parentElement;
+      container.classList.remove('skeleton');
+      container.innerHTML = `<div class="img-error-placeholder">📷 Imagem indisponível</div>`;
+    }
+
+    function renderReviews() {
+      const list = document.getElementById('feedbackList');
+      list.innerHTML = '';
+      REVIEWS_DATA.forEach(rev => {
+        const item = document.createElement('div');
+        item.className = 'feedback-item';
+        item.innerHTML = `
+          <div class="feedback-header">
+            <strong></strong>
+            <span class="stars">${'★'.repeat(rev.rating)}</span>
+          </div>
+          <p></p>
+        `;
+        item.querySelector('strong').textContent = rev.name;
+        item.querySelector('p').textContent = rev.comment;
+        list.appendChild(item);
+      });
+      if (isAdminLoggedIn) syncAdminTables();
+    }
+
+    // NAVEGAÇÃO E FILTROS
+    function setCategory(category, buttonEl) {
+      currentCategoryFilter = category;
+      document.querySelectorAll('#categoryMenu button').forEach(btn => btn.classList.remove('active'));
+      buttonEl.classList.add('active');
+      document.getElementById("catalogTitle").textContent = category === 'todos' ? "Todos os Equipamentos" : `Equipamentos em: ${category}`;
+      renderProducts();
+    }
+
+    function handleSearch() {
+      currentSearchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+      renderProducts();
+    }
+
+    // AUTENTICAÇÃO
+    function tryLoginAdmin() {
+      if (isAdminLoggedIn) {
+        document.getElementById("adminPanel").style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const user = prompt("Usuário:");
+      const pass = prompt("Senha:");
+      if (user === "ZXanonymous" && pass === "playRAUDROOT") {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem("store_admin_session", "active");
+        document.getElementById("adminPanel").style.display = "block";
+        syncAdminTables();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert("Credenciais incorretas.");
+      }
+    }
+
+    function checkAdminSession() {
+      if (sessionStorage.getItem("store_admin_session") === "active") {
+        isAdminLoggedIn = true;
+        document.getElementById("adminPanel").style.display = "block";
+        syncAdminTables();
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem("store_admin_session");
+      document.getElementById("adminPanel").style.display = "none";
+    }
+
+    // ATUALIZAÇÃO DAS TABELAS DO PAINEL ADMIN
+    function syncAdminTables() {
+      document.getElementById("adminTotalCount").textContent = PRODUCTS_DATA.length;
+      
+      // Sincroniza Produtos
+      const prodTbody = document.getElementById("adminProductsTableBody");
+      prodTbody.innerHTML = '';
+      PRODUCTS_DATA.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</td>
+          <td><b>R$ ${p.price}</b></td>
+          <td><button class="btn-del-prod" onclick="deleteProduct(${p.id})">Apagar</button></td>
+        `;
+        prodTbody.appendChild(tr);
+      });
+
+      // Sincroniza Feedbacks para Moderação
+      const revTbody = document.getElementById("adminReviewsTableBody");
+      revTbody.innerHTML = '';
+      REVIEWS_DATA.forEach(rev => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${rev.name}</b></td>
+          <td style="color:#f59e0b">${'★'.repeat(rev.rating)}</td>
+          <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${rev.comment}</td>
+          <td><button class="btn-del-review" onclick="deleteReview(${rev.id})">Excluir</button></td>
+        `;
+        revTbody.appendChild(tr);
+      });
+    }
+
+    // AÇÕES DO GERENTE
+    function saveProductFromAdmin() {
+      const name = document.getElementById("adminProdName").value.trim();
+      const cat = document.getElementById("adminProdCat").value;
+      const oldP = document.getElementById("adminProdOldPrice").value.trim();
+      const price = document.getElementById("adminProdPrice").value.trim();
+      const img = document.getElementById("adminProdImg").value.trim();
+      const obs = document.getElementById("adminProdObs").value.trim();
+
+      if (!name || !oldP || !price || !img) return;
+
+      PRODUCTS_DATA.unshift({ id: Date.now(), cat, name, oldP, price, img, alt: name, obs });
+      localStorage.setItem('store_products_db', JSON.stringify(PRODUCTS_DATA));
+      document.getElementById("adminProductForm").reset();
+      renderProducts();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Remover este produto permanentemente?")) return;
+      PRODUCTS_DATA = PRODUCTS_DATA.filter(p => p.id !== id);
+      localStorage.setItem('store_products_db', JSON.stringify(PRODUCTS_DATA));
+      renderProducts();
+    }
+
+    // NOVA FUNÇÃO: DELETAR COMENTÁRIOS DO CLIENTE
+    function deleteReview(id) {
+      if (!confirm("Deseja apagar este depoimento permanentemente do site?")) return;
+      REVIEWS_DATA = REVIEWS_DATA.filter(r => r.id !== id);
+      localStorage.setItem('store_reviews_v4', JSON.stringify(REVIEWS_DATA));
+      renderReviews();
+    }
+
+    // FORMULÁRIO DE FEEDBACK CLIENTE
+    function submitFeedback() {
+      const nameIn = document.getElementById('reviewerName');
+      const ratingIn = document.getElementById('reviewerRating');
+      const commentIn = document.getElementById('reviewerComment');
+
+      const name = nameIn.value.trim();
+      const comment = commentIn.value.trim();
+      if (!name || !comment) return;
+
+      REVIEWS_DATA.unshift({ id: Date.now(), name, rating: parseInt(ratingIn.value), comment });
+      localStorage.setItem('store_reviews_v4', JSON.stringify(REVIEWS_DATA));
+      
+      nameIn.value = '';
+      commentIn.value = '';
+      renderReviews();
+    }
+
+    function redirectWhatsApp(type, name = '', price = '') {
+      let message = "Olá! Gostaria de obter mais informações sobre a TechStore.";
+      if (type === 'product') {
+        message = `Olá! Gostaria de consultar a disponibilidade do item:\n*${name}* no valor promocional de R$ ${price}.`;
+        if(!confirm(`Deseja abrir o WhatsApp para validar o pedido?`)) return;
+      }
+      window.open(`${STORE_CONFIG.whatsappBase}${STORE_CONFIG.phone}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
